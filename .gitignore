@@ -1,0 +1,16 @@
+# Global ignores
+node_modules/
+.env
+.DS_Store
+dist/
+build/
+
+# Client
+client/node_modules/
+client/.next/
+
+# Server
+server/node_modules/
+
+# Logs
+*.log
