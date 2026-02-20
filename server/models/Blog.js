@@ -1,14 +1,37 @@
 const mongoose = require("mongoose")
 
 const blogSchema = new mongoose.Schema({
-  title: String,
-  content: String,
+  title: {
+    type: String,
+    required: true,
+    trim: true
+  },
+  content: {
+    type: String,
+    required: true
+  },
   author: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: "User"
+    ref: "User",
+    required: true
   },
-  category: String,
+  category: {
+    type: String,
+    default: "General"
+  },
+  coverImage: {
+    type: String,
+    default: ""
+  },
+  tags: {
+    type: [String],
+    default: []
+  },
   featured: {
+    type: Boolean,
+    default: false
+  },
+  pinned: {
     type: Boolean,
     default: false
   }

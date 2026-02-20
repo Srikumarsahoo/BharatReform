@@ -17,7 +17,8 @@ import {
     HelpCircle,
     LogOut
 } from "lucide-react"
-
+import { useSession } from "next-auth/react"
+import { signOut } from "next-auth/react"
 
 export default function FeedPage() {
 
@@ -27,6 +28,7 @@ export default function FeedPage() {
     const [blogs, setBlogs] = useState<any[]>([])
     const [loading, setLoading] = useState(true)
     const [profileOpen, setProfileOpen] = useState(false)
+    const { data: session } = useSession()
     useEffect(() => {
         const fetchBlogs = async () => {
             try {
@@ -56,6 +58,19 @@ export default function FeedPage() {
         }
     }, [])
 
+
+
+    useEffect(() => {
+        if (session?.backendToken) {
+            localStorage.setItem("token", session.backendToken)
+            localStorage.setItem("username", session.user.username || "")
+            localStorage.setItem("userId", session.user.userId || "")
+            localStorage.setItem("user", JSON.stringify(session.user))
+
+            // Also set cookie so middleware can read it
+            document.cookie = `token=${session.backendToken}; path=/; max-age=2592000`
+        }
+    }, [session])
 
 
     return (
@@ -122,7 +137,7 @@ export default function FeedPage() {
                                     <div>
                                         <p className="font-medium">Srikumar Sahoo</p>
                                         <Link
-                                            href="/profile/srikumar"
+                                            href="/profile/username"
                                             className="text-sm text-gray-500 hover:underline"
                                         >
                                             View profile
@@ -148,10 +163,26 @@ export default function FeedPage() {
                                 {/* Sign Out */}
                                 <div className="border-t p-3">
                                     <button
-                                        onClick={() => {
-                                            document.cookie =
-                                                "token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 UTC;"
-                                            window.location.href = "/login"
+                                        onClick={async () => {
+                                            try {
+                                                // 1. Clear localStorage
+                                                localStorage.removeItem("token")
+                                                localStorage.removeItem("username")
+                                                localStorage.removeItem("userId")
+                                                localStorage.removeItem("user")
+
+                                                // 2. Clear the auth cookie
+                                                document.cookie = "token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 UTC; SameSite=Lax"
+
+                                                // 3. NextAuth sign out — handles Google session + redirects
+                                                await signOut({
+                                                    callbackUrl: "/auth/login",
+                                                    redirect: true
+                                                })
+                                            } catch (err) {
+                                                // Fallback if NextAuth fails
+                                                window.location.href = "/auth/login"
+                                            }
                                         }}
                                         className="flex items-center gap-3 text-red-500 text-sm hover:text-red-600"
                                     >
